@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Từ vựng Unit 1 và 2</title>
+<title>Từ vựng – Growing up, Mental and physical development</title>
 <style>
   :root {
     --paper: #FAFCFC;
@@ -275,15 +275,20 @@
   .s-send.err { color: var(--red); }
   .s-send button { border: 0; background: none; padding: 0; font-weight: 600; color: var(--aqua-ink); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .gate-start { animation: none; } }
+  .brand { position: fixed; top: 20px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+  #gate { position: relative; }
+  h1 .tp { display: block; font-size: .62em; line-height: 1.15; margin-top: .22em; }
+  h1 .tp i { font-style: normal; color: var(--aqua-ink); }
 </style>
 </head>
 <body>
 
 <!-- ============ NHẬP TÊN ============ -->
 <section id="gate" hidden>
+  <p class="brand">Thầy Khánh</p>
   <div class="gate-in">
     <div class="splash" aria-hidden="true"></div>
-    <h1>Từ vựng<br>Unit 1 và 2</h1>
+    <h1>Từ vựng<span class="tp">Growing up <i>&amp;</i> Mental and physical development</span></h1>
     <p class="gate-meta">45 điểm · 25 phút · đạt từ 36 điểm</p>
     <label class="gate-lab" for="nameIn">Họ và tên của em</label>
     <input id="nameIn" type="text" autocomplete="name" maxlength="60" placeholder="Ví dụ: Nguyễn Minh Anh">
@@ -296,7 +301,7 @@
 <main id="main" hidden>
   <header>
     <div class="splash" aria-hidden="true"></div>
-    <h1>Từ vựng<br>Unit 1 và 2</h1>
+    <h1>Từ vựng<span class="tp">Growing up <i>&amp;</i> Mental and physical development</span></h1>
     <p class="who" id="who"></p>
   </header>
 
@@ -944,7 +949,7 @@
   }
   function buildSummary(g) {
     var L = [];
-    L.push("KẾT QUẢ KIỂM TRA TỪ VỰNG UNIT 1–2");
+    L.push("KẾT QUẢ KIỂM TRA TỪ VỰNG: GROWING UP & MENTAL AND PHYSICAL DEVELOPMENT");
     L.push("Học sinh: " + (st.name || "(chưa nhập tên)") + (st.attempt > 1 ? " – lần làm thứ " + st.attempt : ""));
     L.push("Điểm: " + fmt(g.total) + "/45 (A " + fmt(g.a) + "/10, B " + g.b + "/10, C " + g.c + "/12, D " + g.d + "/6, E " + g.e + "/7)");
     L.push("Thời gian làm bài: " + usedText() + (st.timeUp ? " (hết giờ, máy tự nộp)" : ""));
