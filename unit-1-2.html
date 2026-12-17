@@ -292,6 +292,21 @@
   .cf-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .tag.hint { color: var(--aqua-ink); }
   .s-goal { margin-bottom: 14px; }
+
+  /* ===== Phần C: khung từ dính trên đầu, chạm để điền ===== */
+  #partC .bank { position: sticky; top: 10px; z-index: 6; border-radius: 16px; padding: 12px 14px; gap: 8px;
+    font: inherit; box-shadow: 0 8px 20px rgba(23,48,47,.10); }
+  .bank .bk { font: 400 17px/1.2 var(--serif); padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--ink); transition: opacity .2s ease, transform .1s ease; }
+  .bank .bk:active { transform: scale(.96); }
+  .bank .bk.used { opacity: .35; text-decoration: line-through; }
+  .bank .bk:disabled { cursor: default; }
+  input.target { background: var(--mist); border-bottom: 2.5px solid var(--aqua-ink); }
+  input.filled-pop { animation: fillPop .4s ease; }
+  @keyframes fillPop { 0% { background: var(--aqua); } 100% { background: transparent; } }
+  input.hint { width: 15ch; }
+  input.hint::placeholder { color: var(--faint); letter-spacing: .02em; }
+  @media (max-width: 640px) { #partC .bank { top: 6px; padding: 8px; gap: 5px; } .bank .bk { font-size: 14px; padding: 5px 9px; } }
   .brand { position: absolute; top: 22px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
   #gate { position: relative; }
   h1 .tp { display: block; font-size: .62em; line-height: 1.15; margin-top: .22em; }
@@ -378,7 +393,7 @@
   <section id="partC">
     <div class="part-head"><span class="part-letter">C</span><h2>Điền từ</h2><div class="pts" data-part="c"><span class="n">12</span><span class="cap">điểm</span></div></div>
     <p class="how">
-      <span>Chọn từ trong khung để điền vào chỗ trống.</span>
+      <span>Chạm vào từ trong khung để điền vào chỗ trống đang chọn (gạch chân đậm). Chạm vào chỗ trống khác để đổi chỗ điền.</span>
       <span>Có 4 từ không dùng đến.</span>
     </p>
     <div class="bank" id="bank"></div>
@@ -388,8 +403,8 @@
   <section id="partD">
     <div class="part-head"><span class="part-letter">D</span><h2>Tự điền</h2><div class="pts" data-part="d"><span class="n">6</span><span class="cap">điểm</span></div></div>
     <p class="how">
-      <span>Không có khung từ.</span>
       <span>Mỗi chỗ trống điền một từ.</span>
+      <span>Gợi ý trong ô: chữ cái đầu và số chữ cái của từ cần điền.</span>
     </p>
     <ol id="listD"></ol>
   </section>
@@ -683,7 +698,7 @@
     }
     return players[word];
   }
-  function preloadAudio(words) { words.forEach(function (w) { loadWord(w); }); }
+  function preloadAudio(words) { /* không tạo sẵn: mỗi lần bấm tạo bản phát mới */ }
   var actx = null, current = null;
   function wakeOutput() {
     // iPhone: coi âm thanh là media (như video) để không bị chế độ im lặng tắt tiếng.
@@ -761,7 +776,8 @@
       setTimeout(go, 400);
       clearTimeout(guard); guard = setTimeout(finish, est + 4000);
     }
-    var a = loadWord(word);
+    var a = null;
+    if (AUDIO[word]) { a = new Audio(AUDIO[word]); a.preload = "auto"; a.setAttribute("playsinline", ""); }
     if (!a) { tts(); return true; }
     current = a;
     var fellBack = false;
@@ -838,13 +854,13 @@
       refs.b.push({ li: li, focus: btns[0], group: group, btns: btns, fix: fix });
     });
 
-    BANK.forEach(function (w) { $("bank").appendChild(el("span", { text: w })); });
 
     [["c", "listC"], ["d", "listD"], ["e", "listE"]].forEach(function (p) {
       var key = p[0];
       DATA[key].forEach(function (item, i) {
         var parts = item.t.split("___");
         var input = textInput("Chỗ trống câu " + (i + 1), st[key][i], function (v) { st[key][i] = v; }, item.wide ? "wide" : "");
+        if (key === "d" && item.a[0]) { input.placeholder = item.a[0].charAt(0) + "…  (" + item.a[0].replace(/\s/g, "").length + " chữ cái)"; input.classList.add("hint"); }
         var sent = el("div", { "class": "sentence" }, [parts[0], input, parts[1] || ""]);
         if (item.r) { sent.appendChild(document.createTextNode(" ")); sent.appendChild(el("span", { "class": "root", text: "(" + item.r + ")" })); }
         var fix = el("div", { "class": "fix", hidden: "" });
@@ -853,6 +869,46 @@
         refs[key].push({ li: li, focus: input, input: input, fix: fix });
       });
     });
+
+
+    /* Phần C: chạm từ trong khung để điền vào chỗ trống đang chọn */
+    var activeC = -1;
+    function nextEmptyC(from) {
+      for (var k = 0; k < refs.c.length; k++) { var j = (from + k) % refs.c.length; if (!norm(st.c[j])) return j; }
+      return -1;
+    }
+    function setActiveC(i) {
+      activeC = i;
+      refs.c.forEach(function (r, k) { r.input.classList.toggle("target", k === i && !st.submitted); });
+    }
+    var bankBtns = BANK.map(function (w) {
+      var b = el("button", { type: "button", "class": "bk", text: w });
+      b.addEventListener("click", function () {
+        if (st.submitted) return;
+        var i = activeC > -1 ? activeC : nextEmptyC(0);
+        if (i < 0) { toast("Đã điền hết. Chạm vào chỗ trống muốn đổi rồi chọn lại từ."); return; }
+        st.c[i] = w; refs.c[i].input.value = w; save(); refresh(); paintBank();
+        var rc = refs.c[i].input.getBoundingClientRect();
+        if (rc.top < 0 || rc.bottom > window.innerHeight - 140) refs.c[i].li.scrollIntoView({ behavior: "smooth", block: "center" });
+        refs.c[i].input.classList.add("filled-pop");
+        setTimeout(function () { refs.c[i].input.classList.remove("filled-pop"); }, 400);
+        setActiveC(nextEmptyC(i + 1));
+      });
+      $("bank").appendChild(b);
+      return b;
+    });
+    function paintBank() {
+      var used = {};
+      st.c.forEach(function (v) { if (norm(v)) used[norm(v)] = 1; });
+      bankBtns.forEach(function (b) { b.classList.toggle("used", !!used[norm(b.textContent)]); b.disabled = !!st.submitted; });
+    }
+    refs.c.forEach(function (r, i) {
+      r.input.addEventListener("focus", function () { setActiveC(i); });
+      r.input.addEventListener("input", paintBank);
+    });
+    paintBank();
+    setActiveC(st.submitted ? -1 : nextEmptyC(0));
+    window.__paintBank = function () { paintBank(); setActiveC(-1); };
 
     var jump = $("jump");
     [["a", "A"], ["b", "B"], ["c", "C"], ["d", "D"], ["e", "E"]].forEach(function (pair) {
@@ -995,6 +1051,7 @@
       p.querySelector(".cap").textContent = "trên " + MAX[k];
     });
 
+    if (window.__paintBank) window.__paintBank();
     $("summary").value = buildSummary(g);
     barMode();
     refresh();
