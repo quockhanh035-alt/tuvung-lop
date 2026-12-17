@@ -307,6 +307,20 @@
   input.hint { width: 15ch; }
   input.hint::placeholder { color: var(--faint); letter-spacing: .02em; }
   @media (max-width: 640px) { #partC .bank { top: 6px; padding: 8px; gap: 5px; } .bank .bk { font-size: 14px; padding: 5px 9px; } }
+
+  /* ===== Phần D: chọn 1 trong 3 ===== */
+  .blank-d { display: inline-block; min-width: 9ch; padding: 0 6px; border-bottom: 1.5px solid var(--aqua); color: var(--faint); text-align: center; }
+  .blank-d.on { color: var(--ink); font-weight: 600; }
+  .blank-d.is-ok { border-bottom-color: var(--aqua-ink); }
+  .blank-d.is-no { border-bottom-color: var(--red); }
+  .dopt { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .dopt button { font: 400 17px/1.2 var(--serif); padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); min-height: 40px; }
+  .dopt button[aria-pressed="true"] { background: var(--aqua); border-color: var(--aqua); font-weight: 600; }
+  .dopt button:disabled { cursor: default; }
+  /* bàn phím đang bật trên điện thoại */
+  body.kb-open #bar { display: none !important; }
+  body.kb-open #partC .bank { position: static; box-shadow: none; }
+  input[readonly] { caret-color: transparent; }
   .brand { position: absolute; top: 22px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
   #gate { position: relative; }
   h1 .tp { display: block; font-size: .62em; line-height: 1.15; margin-top: .22em; }
@@ -401,10 +415,9 @@
   </section>
 
   <section id="partD">
-    <div class="part-head"><span class="part-letter">D</span><h2>Tự điền</h2><div class="pts" data-part="d"><span class="n">6</span><span class="cap">điểm</span></div></div>
+    <div class="part-head"><span class="part-letter">D</span><h2>Chọn từ đúng</h2><div class="pts" data-part="d"><span class="n">6</span><span class="cap">điểm</span></div></div>
     <p class="how">
-      <span>Mỗi chỗ trống điền một từ.</span>
-      <span>Gợi ý trong ô: chữ cái đầu và số chữ cái của từ cần điền.</span>
+      <span>Chọn từ đúng nhất trong 3 lựa chọn để điền vào chỗ trống.</span>
     </p>
     <ol id="listD"></ol>
   </section>
@@ -511,6 +524,7 @@
 
   /* ================= Dữ liệu ================= */
   // ipa: wordlist của sách; vi: Cambridge English–Vietnamese; k: từ khoá chấp nhận khi chấm nghĩa
+  var DOPT = {"living": ["live", "money", "living"], "cost": ["price", "cost", "fee"], "lifelong": ["lifestyle", "lifelong", "lifelike"], "lifetime": ["lifetime", "lifelong", "life"], "put": ["give", "make", "put"], "set": ["made", "set", "put"], "bond": ["band", "bound", "bond"], "establish": ["establish", "found", "settle"], "role": ["roll", "role", "rule"], "bear": ["bare", "take", "bear"], "broaden": ["broad", "broaden", "brighten"], "slipped": ["crossed", "lost", "slipped"]};
   var BVI = {"adolescent": "thanh thiếu niên; (thuộc) tuổi vị thành niên", "interaction": "sự tương tác, sự giao tiếp", "relative": "họ hàng, người thân", "maternal": "(thuộc) người mẹ; bên ngoại", "establish": "thiết lập, thành lập", "imagination": "trí tưởng tượng", "consequence": "hậu quả, kết quả", "irresponsible": "vô trách nhiệm", "immature": "chưa trưởng thành, non nớt", "reminder": "lời nhắc, vật gợi nhớ", "nutrition": "dinh dưỡng", "dietician": "chuyên gia dinh dưỡng", "infectious": "lây nhiễm, dễ lây", "counteract": "chống lại, làm mất tác dụng", "recommend": "khuyên, giới thiệu", "creativity": "sự sáng tạo", "competition": "sự cạnh tranh; cuộc thi", "personality": "tính cách, cá tính", "materialistic": "thực dụng, coi trọng vật chất", "participate": "tham gia"};
   var A = [
     { w: "anxiety", ipa: "/æŋˈzaɪəti/", vi: "nỗi lo, sự lo âu", k: ["lo âu","lo lắng","nỗi lo","âu lo","lo sợ","bồn chồn"] },
@@ -859,8 +873,29 @@
       var key = p[0];
       DATA[key].forEach(function (item, i) {
         var parts = item.t.split("___");
+        if (key === "d") {
+          var opts = DOPT[item.a[0]] || [];
+          var blank = el("span", { "class": "blank-d" + (st.d[i] ? " on" : ""), text: st.d[i] || "……" });
+          var sentD = el("div", { "class": "sentence" }, [parts[0], blank, parts[1] || ""]);
+          var grp = el("div", { "class": "dopt", role: "group", "aria-label": "Lựa chọn câu " + (i + 1) });
+          var obtns = opts.map(function (o) {
+            var b = el("button", { type: "button", "aria-pressed": st.d[i] === o ? "true" : "false", text: o });
+            b.addEventListener("click", function () {
+              if (st.submitted) return;
+              st.d[i] = o; save(); refresh();
+              blank.textContent = o; blank.classList.add("on");
+              obtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            });
+            grp.appendChild(b);
+            return b;
+          });
+          var fixD = el("div", { "class": "fix", hidden: "" });
+          var liD = el("li", null, [sentD, grp, fixD]);
+          $(p[1]).appendChild(liD);
+          refs.d.push({ li: liD, focus: obtns[0], input: blank, btns: obtns, fix: fixD });
+          return;
+        }
         var input = textInput("Chỗ trống câu " + (i + 1), st[key][i], function (v) { st[key][i] = v; }, item.wide ? "wide" : "");
-        if (key === "d" && item.a[0]) { input.placeholder = item.a[0].charAt(0) + "…  (" + item.a[0].replace(/\s/g, "").length + " chữ cái)"; input.classList.add("hint"); }
         var sent = el("div", { "class": "sentence" }, [parts[0], input, parts[1] || ""]);
         if (item.r) { sent.appendChild(document.createTextNode(" ")); sent.appendChild(el("span", { "class": "root", text: "(" + item.r + ")" })); }
         var fix = el("div", { "class": "fix", hidden: "" });
@@ -909,6 +944,25 @@
     paintBank();
     setActiveC(st.submitted ? -1 : nextEmptyC(0));
     window.__paintBank = function () { paintBank(); setActiveC(-1); };
+
+  /* Điện thoại: khi bàn phím bật lên thì ẩn thanh dưới và thôi ghim khung từ, để màn hình không nhảy */
+  (function () {
+    var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    if (!touch) return;
+    // Phần C chọn bằng khung từ: chạm chỗ trống không bật bàn phím
+    refs.c.forEach(function (r) { r.input.readOnly = true; r.input.setAttribute("inputmode", "none"); });
+    var t = 0;
+    document.addEventListener("focusin", function (e) {
+      if (e.target.tagName === "INPUT" && !e.target.readOnly && e.target.id !== "nameIn") { clearTimeout(t); document.body.classList.add("kb-open"); }
+    });
+    document.addEventListener("focusout", function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        var a = document.activeElement;
+        if (!(a && a.tagName === "INPUT" && !a.readOnly)) document.body.classList.remove("kb-open");
+      }, 120);
+    });
+  })();
 
     var jump = $("jump");
     [["a", "A"], ["b", "B"], ["c", "C"], ["d", "D"], ["e", "E"]].forEach(function (pair) {
@@ -1037,6 +1091,13 @@
     ["c", "d", "e"].forEach(function (key) {
       refs[key].forEach(function (r, i) {
         var ok = isRight(key, i), empty = !norm(st[key][i]), item = DATA[key][i];
+        if (key === "d") {
+          r.btns.forEach(function (b) { b.disabled = true; });
+          r.input.className = "blank-d on " + (ok ? "is-ok" : "is-no");
+          if (empty) r.input.textContent = "……";
+          fill(r.fix, ok ? [tag(true, "Đúng")] : [tag(false, empty ? "Bỏ trống" : "Sai")].concat(answers([item.a[0]])));
+          return;
+        }
         r.input.disabled = true;
         r.input.className = (ok ? "is-ok" : "is-no") + (item.wide ? " wide" : "");
         fill(r.fix, ok ? [tag(true, "Đúng")] : [tag(false, empty ? "Bỏ trống" : "Sai")].concat(answers(item.a)));
@@ -1083,7 +1144,7 @@
       bad.forEach(function (b) { L.push(b); });
     }
     block("B. Trọng âm:", "b", function (i) { return B[i].w + " (" + (BVI[B[i].w] || "") + "): chọn " + (st.b[i] > -1 ? stress(B[i], st.b[i]) : "(bỏ trống)") + ", đáp án " + stress(B[i], B[i].k); });
-    [["C. Điền từ:", "c"], ["D. Tự điền:", "d"], ["E. Dạng từ:", "e"]].forEach(function (p) {
+    [["C. Điền từ:", "c"], ["D. Chọn từ đúng:", "d"], ["E. Dạng từ:", "e"]].forEach(function (p) {
       block(p[0], p[1], function (i) { return (st[p[1]][i] || "(bỏ trống)") + " → đáp án: " + DATA[p[1]][i].a.join(" hoặc "); });
     });
     return L.join("\n");
