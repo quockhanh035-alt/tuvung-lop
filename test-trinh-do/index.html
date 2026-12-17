@@ -70,7 +70,7 @@ button{cursor:pointer;touch-action:manipulation}
 @keyframes jump{35%{transform:translateY(-12px) rotate(-1deg)}}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @keyframes wvl{to{transform:rotate(14deg)}}@keyframes wvr{to{transform:scaleX(-1) rotate(14deg)}}
-.slot{position:relative;display:inline-block;height:1.5em;vertical-align:middle;margin:0 .12em;border-bottom:3px dashed var(--yel);color:var(--yel);font-weight:800;line-height:1.5em;text-align:center;white-space:nowrap}
+.slot{position:relative;display:inline-block;height:calc(1.5em + 3px);vertical-align:calc(-.3825em - 3px);margin:0 .12em;border-bottom:3px dashed var(--yel);color:var(--yel);font-weight:800;line-height:1.5em;text-align:center;white-space:nowrap}
 .slot.on{border-bottom-color:transparent}.slot.good{color:#9FF0BE}.slot.bad{color:#FFB3B3}
 .slot.on.pop,.slot .tile.pop{animation:popin .16s ease-out}@keyframes popin{from{transform:scale(.8)}}
 .vn{font-weight:600;font-size:.92em;line-height:1.3}
