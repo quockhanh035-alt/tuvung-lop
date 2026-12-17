@@ -275,21 +275,55 @@
   .s-send.err { color: var(--red); }
   .s-send button { border: 0; background: none; padding: 0; font-weight: 600; color: var(--aqua-ink); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .gate-start { animation: none; } }
-  .brand { position: fixed; top: 20px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+  .brand { position: absolute; top: 22px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
   #gate { position: relative; }
   h1 .tp { display: block; font-size: .62em; line-height: 1.15; margin-top: .22em; }
   h1 .tp i { font-style: normal; color: var(--aqua-ink); }
+</style>
+<style>
+  /* ===== Màn nhập tên: dải aqua + tiêu đề topic ===== */
+  #gate { display: block; padding: 0; margin: 0; min-height: 100vh; min-height: 100svh; position: relative; }
+  .g-band { position: relative; overflow: hidden; isolation: isolate; min-height: 46svh; display: flex; align-items: flex-end;
+    padding: 84px 28px 40px; background: linear-gradient(160deg, #9AD8DB 0%, var(--aqua) 45%, #5FB4B8 100%); }
+  .g-band .brand { position: absolute; top: 22px; left: 28px; color: var(--ink); }
+  .g-head { width: 100%; max-width: 560px; margin: 0 auto; animation: gIn .7s cubic-bezier(.2,.9,.2,1) both; }
+  .g-kicker { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--ink); opacity: .72; }
+  .g-title { font: 400 clamp(32px, 8.4vw, 52px)/1.08 var(--serif); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
+  .g-title span { display: block; }
+  .g-title .amp { font-size: .62em; line-height: 1.2; margin: .12em 0 .08em; color: #fff; font-style: italic; }
+  .g-orb { position: absolute; border-radius: 50%; z-index: -1; animation: gFloat 14s ease-in-out infinite alternate; }
+  .g-orb.o1 { width: 360px; height: 360px; right: -120px; top: -150px; background: rgba(255,255,255,.22); }
+  .g-orb.o2 { width: 190px; height: 190px; right: 14%; bottom: -90px; background: rgba(36,105,109,.16); animation-duration: 18s; }
+  .g-orb.o3 { width: 86px; height: 86px; left: -28px; top: 38%; background: rgba(255,255,255,.35); animation-duration: 11s; }
+  .g-body { max-width: 616px; margin: 0 auto; padding: 30px 28px 48px; animation: gIn .7s .12s cubic-bezier(.2,.9,.2,1) both; }
+  .g-meta { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 34px; padding: 0; }
+  .g-meta li { background: var(--mist); border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+  .g-meta b { color: var(--aqua-ink); font-weight: 700; }
+  .gate-start { width: 100%; justify-content: center; text-align: center; padding: 15px 24px; font-size: 17px; background: var(--aqua-ink); border-color: var(--aqua-ink); color: #fff; }
+  @keyframes gIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes gFloat { from { transform: translate(0, 0); } to { transform: translate(-18px, 14px); } }
+  @media (min-width: 900px) { .g-band { min-height: 50svh; padding-bottom: 56px; } .g-body { padding-top: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .g-head, .g-body, .g-orb { animation: none; } }
+  /* tiêu đề trong bài: hai topic hai dòng cân nhau */
+  header h1 .tp { text-wrap: balance; }
+  header h1 .tp span { display: block; }
+  header h1 .tp span + span::before { content: "& "; color: var(--aqua-ink); font-style: italic; }
 </style>
 </head>
 <body>
 
 <!-- ============ NHẬP TÊN ============ -->
 <section id="gate" hidden>
-  <p class="brand">Thầy Khánh</p>
-  <div class="gate-in">
-    <div class="splash" aria-hidden="true"></div>
-    <h1>Từ vựng<span class="tp">Keeping fit <i>&amp;</i> Lifestyles</span></h1>
-    <p class="gate-meta">45 điểm · 25 phút · đạt từ 36 điểm</p>
+  <div class="g-band">
+    <span class="g-orb o1" aria-hidden="true"></span><span class="g-orb o2" aria-hidden="true"></span><span class="g-orb o3" aria-hidden="true"></span>
+    <p class="brand">Thầy Khánh</p>
+    <div class="g-head">
+      <p class="g-kicker">Kiểm tra từ vựng</p>
+      <h1 class="g-title"><span>Keeping fit</span><span class="amp" aria-hidden="true">&amp;</span><span>Lifestyles</span></h1>
+    </div>
+  </div>
+  <div class="g-body">
+    <ul class="g-meta"><li><b>45</b> điểm</li><li><b>25</b> phút</li><li>Đạt từ <b>36</b></li></ul>
     <label class="gate-lab" for="nameIn">Họ và tên của em</label>
     <input id="nameIn" type="text" autocomplete="name" maxlength="60" placeholder="Ví dụ: Nguyễn Minh Anh">
     <p class="gate-hint" id="gateHint">Nhập đủ họ tên để thầy biết bài của ai.</p>
@@ -301,7 +335,7 @@
 <main id="main" hidden>
   <header>
     <div class="splash" aria-hidden="true"></div>
-    <h1>Từ vựng<span class="tp">Keeping fit <i>&amp;</i> Lifestyles</span></h1>
+    <h1>Từ vựng<span class="tp"><span>Keeping fit</span><span>Lifestyles</span></span></h1>
     <p class="who" id="who"></p>
   </header>
 
