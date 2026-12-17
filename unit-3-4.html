@@ -275,6 +275,23 @@
   .s-send.err { color: var(--red); }
   .s-send button { border: 0; background: none; padding: 0; font-weight: 600; color: var(--aqua-ink); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .gate-start { animation: none; } }
+
+  /* ===== Thanh trình độ CEFR / IELTS ===== */
+  .s-cefr { margin: 0 0 16px; padding: 14px 16px 12px; border-radius: 16px; background: var(--panel); }
+  .cf-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cf-lab { font-size: 14px; color: var(--muted); }
+  .cf-head b { font: 400 26px/1 var(--serif); color: var(--aqua-ink); }
+  .cf-ielts { font-size: 15px; font-weight: 600; }
+  .cf-bar { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .cf-bar span { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+    color: var(--muted); background: #fff; border-radius: 8px; transition: background .5s ease, color .5s ease; }
+  .cf-bar span.past { background: var(--mist); color: var(--aqua-ink); }
+  .cf-bar span.cur { background: var(--aqua); color: var(--ink); }
+  .cf-bar i { position: absolute; top: -5px; width: 4px; height: 40px; border-radius: 4px; background: var(--ink); left: 0;
+    transform: translateX(-2px); transition: left 1.4s cubic-bezier(.2,.9,.2,1); }
+  .cf-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .tag.hint { color: var(--aqua-ink); }
+  .s-goal { margin-bottom: 14px; }
   .brand { position: absolute; top: 22px; left: 24px; z-index: 5; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
   #gate { position: relative; }
   h1 .tp { display: block; font-size: .62em; line-height: 1.15; margin-top: .22em; }
@@ -344,7 +361,7 @@
     <p class="how">
       <span>Bật loa hoặc đeo tai nghe.</span>
       <span>Bấm nút để nghe từ, nghe lại bao nhiêu lần cũng được.</span>
-      <span>Viết đúng chính tả và nghĩa tiếng Việt.</span>
+      <span>Viết đúng chính tả (mỗi từ 1 điểm). Ô nghĩa tiếng Việt để em tự kiểm tra, không tính điểm.</span>
     </p>
     <ol id="listA"></ol>
   </section>
@@ -432,6 +449,11 @@
       </div>
       <div class="s-right">
         <div class="s-parts" id="sParts"></div>
+        <div class="s-cefr" id="sCefr">
+          <div class="cf-head"><span class="cf-lab">Trình độ từ vựng</span><b id="cfLevel"></b><span class="cf-ielts" id="cfIelts"></span></div>
+          <div class="cf-bar" id="cfBar"><span>A2</span><span>B1</span><span>B2</span><span>C1</span><i id="cfMark"></i></div>
+          <p class="cf-note">Ước tính theo bài này (thang CEFR, quy đổi IELTS), không thay cho điểm thi thật.</p>
+        </div>
         <p class="s-goal">Vạch đen trên vòng là mốc đạt: 36/45.</p>
         <p class="s-send" id="sSend" role="status"></p>
         <div class="s-actions">
@@ -474,6 +496,7 @@
 
   /* ================= Dữ liệu ================= */
   // ipa: wordlist của sách; vi: Cambridge English–Vietnamese; k: từ khoá chấp nhận khi chấm nghĩa
+  var BVI = {"adolescent": "thanh thiếu niên; (thuộc) tuổi vị thành niên", "interaction": "sự tương tác, sự giao tiếp", "relative": "họ hàng, người thân", "maternal": "(thuộc) người mẹ; bên ngoại", "establish": "thiết lập, thành lập", "imagination": "trí tưởng tượng", "consequence": "hậu quả, kết quả", "irresponsible": "vô trách nhiệm", "immature": "chưa trưởng thành, non nớt", "reminder": "lời nhắc, vật gợi nhớ", "nutrition": "dinh dưỡng", "dietician": "chuyên gia dinh dưỡng", "infectious": "lây nhiễm, dễ lây", "counteract": "chống lại, làm mất tác dụng", "recommend": "khuyên, giới thiệu", "creativity": "sự sáng tạo", "competition": "sự cạnh tranh; cuộc thi", "personality": "tính cách, cá tính", "materialistic": "thực dụng, coi trọng vật chất", "participate": "tham gia"};
   var A = [
     { w: "anxiety", ipa: "/æŋˈzaɪəti/", vi: "nỗi lo, sự lo âu", k: ["lo âu","lo lắng","nỗi lo","âu lo","lo sợ","bồn chồn"] },
     { w: "appetite", ipa: "/ˈæpɪtaɪt/", vi: "sự ngon miệng, cảm giác thèm ăn", k: ["ngon miệng","thèm ăn","khẩu vị","muốn ăn"] },
@@ -789,7 +812,7 @@
       var wIn = textInput("Từ số " + (i + 1), st.a[i].w, function (v) { st.a[i].w = v; });
       wIn.placeholder = "Từ tiếng Anh";
       var mIn = textInput("Nghĩa từ số " + (i + 1), st.a[i].m, function (v) { st.a[i].m = v; });
-      mIn.placeholder = "Nghĩa";
+      mIn.placeholder = "Nghĩa (không tính điểm)";
       var fix = el("div", { "class": "fix a-fix", hidden: "" });
       var li = el("li", null, [el("div", { "class": "a-row" }, [el("div", { "class": "a-cell" }, [btn, left]), wIn, mIn]), fix]);
       $("listA").appendChild(li);
@@ -857,7 +880,7 @@
 
   /* ================= Chấm ================= */
   function isDone(key, i) {
-    if (key === "a") return !!(norm(st.a[i].w) && norm(st.a[i].m));
+    if (key === "a") return !!norm(st.a[i].w);
     if (key === "b") return st.b[i] > -1;
     return !!norm(st[key][i]);
   }
@@ -869,21 +892,21 @@
     return A[i].k.some(function (k) { return m.indexOf(norm(k)) > -1 || mb.indexOf(bare(k)) > -1; });
   }
   function isRight(key, i) {
-    if (key === "a") return spellOk(i) && meanOk(i);
+    if (key === "a") return spellOk(i);
     if (key === "b") return st.b[i] === B[i].k;
     return match(st[key][i], DATA[key][i].a);
   }
-  var TOTAL_ITEMS = A.length * 2 + B.length + C.length + D.length + E.length;
+  var TOTAL_ITEMS = A.length + B.length + C.length + D.length + E.length;
   function answeredCount() {
     var n = 0;
-    st.a.forEach(function (x) { if (norm(x.w)) n++; if (norm(x.m)) n++; });
+    st.a.forEach(function (x) { if (norm(x.w)) n++; });
     st.b.forEach(function (x) { if (x > -1) n++; });
     ["c", "d", "e"].forEach(function (k) { st[k].forEach(function (x) { if (norm(x)) n++; }); });
     return n;
   }
   function grade() {
     var r = { a: 0, b: 0, c: 0, d: 0, e: 0 };
-    A.forEach(function (it, i) { if (spellOk(i)) r.a += 0.5; if (meanOk(i)) r.a += 0.5; });
+    A.forEach(function (it, i) { if (spellOk(i)) r.a += 1; });
     ["b", "c", "d", "e"].forEach(function (k) { refs[k].forEach(function (x, i) { if (isRight(k, i)) r[k] += 1; }); });
     r.total = r.a + r.b + r.c + r.d + r.e;
     return r;
@@ -934,10 +957,10 @@
       var ok = spellOk(i), mok = meanOk(i), empty = !norm(st.a[i].w), mempty = !norm(st.a[i].m);
       r.wIn.disabled = true; r.mIn.disabled = true; r.wIn.placeholder = ""; r.mIn.placeholder = "";
       r.wIn.className = ok ? "is-ok" : "is-no";
-      r.mIn.className = mok ? "is-ok" : "is-no";
+      r.mIn.className = "";
       var kids = [
         el("span", { "class": "fx-g" }, [tag(ok, ok ? "Đúng chính tả" : (empty ? "Bỏ trống" : "Sai chính tả")), el("span", { "class": "ans", text: A[i].w }), ipaChip(A[i].ipa)]),
-        el("span", { "class": "fx-g" }, [tag(mok, mok ? "Đúng nghĩa" : (mempty ? "Bỏ trống" : "Sai nghĩa")), el("span", { "class": "ans vi", text: A[i].vi })])
+        el("span", { "class": "fx-g" }, [el("span", { "class": "tag hint", text: "Gợi ý nghĩa" }), el("span", { "class": "ans vi", text: A[i].vi })])
       ];
       fill(r.fix, kids);
       r.paint();
@@ -950,6 +973,7 @@
       listen.addEventListener("click", function () { playWord(it.w, listen); });
       var kids = ok ? [tag(true, "Đúng"), stressAns(it), ipaChip(it.ipa)]
                     : [tag(false, empty ? "Bỏ trống" : "Sai"), stressAns(it), ipaChip(it.ipa)];
+      if (BVI[it.w]) kids.push(el("span", { "class": "ans vi", text: BVI[it.w] }));
       kids.push(el("span", { "class": "sep" }));
       kids.push(listen);
       fill(r.fix, kids);
@@ -986,12 +1010,13 @@
     L.push("KẾT QUẢ KIỂM TRA TỪ VỰNG: KEEPING FIT & LIFESTYLES");
     L.push("Học sinh: " + (st.name || "(chưa nhập tên)") + (st.attempt > 1 ? " – lần làm thứ " + st.attempt : ""));
     L.push("Điểm: " + fmt(g.total) + "/45 (A " + fmt(g.a) + "/10, B " + g.b + "/10, C " + g.c + "/12, D " + g.d + "/6, E " + g.e + "/7)");
+    (function () { var c = cefrOf(g.total); L.push("Trình độ từ vựng ước tính: " + c.lv + " (tương đương IELTS " + c.ielts + ")"); })();
     L.push("Thời gian làm bài: " + usedText() + (st.timeUp ? " (hết giờ, máy tự nộp)" : ""));
     L.push("");
     L.push("A. Nghe và viết:");
     A.forEach(function (it, i) {
       L.push((i + 1) + ". " + (st.a[i].w || "(bỏ trống)") + (spellOk(i) ? " ✓" : " ✗ đáp án: " + it.w) +
-        " | nghĩa: " + (st.a[i].m || "(bỏ trống)") + (meanOk(i) ? " ✓" : " ✗ nghĩa đúng: " + it.vi));
+        " | nghĩa em ghi: " + (st.a[i].m || "(bỏ trống)") + " (gợi ý: " + it.vi + ")");
     });
     function stress(it, idx) { return it.s.map(function (s, j) { return j === idx ? s.toUpperCase() : s; }).join(""); }
     function block(title, key, txt) {
@@ -1000,7 +1025,7 @@
       L.push(""); L.push(title + (bad.length ? " sai " + bad.length + " câu:" : " đúng hết"));
       bad.forEach(function (b) { L.push(b); });
     }
-    block("B. Trọng âm:", "b", function (i) { return B[i].w + ": chọn " + (st.b[i] > -1 ? stress(B[i], st.b[i]) : "(bỏ trống)") + ", đáp án " + stress(B[i], B[i].k); });
+    block("B. Trọng âm:", "b", function (i) { return B[i].w + " (" + (BVI[B[i].w] || "") + "): chọn " + (st.b[i] > -1 ? stress(B[i], st.b[i]) : "(bỏ trống)") + ", đáp án " + stress(B[i], B[i].k); });
     [["C. Điền từ:", "c"], ["D. Tự điền:", "d"], ["E. Dạng từ:", "e"]].forEach(function (p) {
       block(p[0], p[1], function (i) { return (st[p[1]][i] || "(bỏ trống)") + " → đáp án: " + DATA[p[1]][i].a.join(" hoặc "); });
     });
@@ -1023,6 +1048,37 @@
   ];
   function tierOf(total) { for (var i = 0; i < TIERS.length; i++) if (total >= TIERS[i].min) return TIERS[i]; return TIERS[TIERS.length - 1]; }
 
+
+  /* ================= Trình độ CEFR ước tính ================= */
+  var CEFR = [
+    { lv: "A2", from: 0, to: 18, bands: [[13.5, "3.5"], [18, "4.0"]] },
+    { lv: "B1", from: 18, to: 27, bands: [[22.5, "4.5"], [27, "5.0"]] },
+    { lv: "B2", from: 27, to: 40.5, bands: [[32, "5.5"], [36, "6.0"], [40.5, "6.5"]] },
+    { lv: "C1", from: 40.5, to: 45.01, bands: [[45.01, "7.0+"]] }
+  ];
+  function cefrOf(total) {
+    for (var i = 0; i < CEFR.length; i++) {
+      var c = CEFR[i];
+      if (total < c.to) {
+        var ie = c.bands[c.bands.length - 1][1];
+        for (var j = 0; j < c.bands.length; j++) if (total < c.bands[j][0]) { ie = c.bands[j][1]; break; }
+        return { i: i, lv: c.lv, ielts: ie, pos: (i + (total - c.from) / (c.to - c.from)) / CEFR.length };
+      }
+    }
+    return { i: 3, lv: "C1", ielts: "7.0+", pos: 1 };
+  }
+  function paintCefr(total, animate) {
+    var c = cefrOf(total);
+    $("cfLevel").textContent = c.lv;
+    $("cfIelts").textContent = "tương đương IELTS " + c.ielts;
+    var segs = $("cfBar").querySelectorAll("span");
+    segs.forEach(function (s, k) { s.className = k < c.i ? "past" : (k === c.i ? "cur" : ""); });
+    var m = $("cfMark");
+    m.style.transition = "none"; m.style.left = "0%";
+    void m.offsetWidth;
+    m.style.transition = animate ? "" : "none";
+    m.style.left = (Math.min(0.995, Math.max(0.005, c.pos)) * 100) + "%";
+  }
   function openScore(celebrate) {
     var g = grade(), t = tierOf(g.total), sc = $("score");
     $("sName").textContent = st.name;
@@ -1046,6 +1102,7 @@
     $("sProg").style.transition = "none";
     $("sProg").style.strokeDashoffset = "100";
     $("sNum").textContent = "0";
+    paintCefr(0, false);
     sc.hidden = false; sc.scrollTop = 0;
     document.body.style.overflow = "hidden";
 
@@ -1055,6 +1112,7 @@
       $("sProg").style.transition = "stroke-dashoffset 1.6s cubic-bezier(.2,.9,.2,1)";
       $("sProg").style.strokeDashoffset = String(100 - (g.total / TOTAL) * 100);
       countUp($("sNum"), g.total, 1600);
+      paintCefr(g.total, true);
       rows.forEach(function (r, i) {
         setTimeout(function () { r.row.classList.add("on"); r.fill.style.width = (r.pct * 100) + "%"; }, 500 + i * 160);
       });
