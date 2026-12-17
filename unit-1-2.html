@@ -624,12 +624,9 @@
   function preloadAudio(words) { words.forEach(function (w) { loadWord(w); }); }
   var actx = null, current = null;
   function wakeOutput() {
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      var buf = actx.createBuffer(1, Math.round(actx.sampleRate * 0.4), actx.sampleRate);
-      var src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination); src.start();
-    } catch (e) {}
+    // iPhone: coi âm thanh là media (như video) để không bị chế độ im lặng tắt tiếng.
+    // Không dùng AudioContext vì nó kéo cả trang theo chế độ im lặng.
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   }
   // Vòng tiến trình quanh nút + khoá không cho bấm lại cho đến khi đọc xong
   var busy = false;
